@@ -35,7 +35,7 @@ def load_providers() -> list[ProviderConfig]:
         out.append(ProviderConfig(
             "gemini", "https://generativelanguage.googleapis.com/v1beta/openai",
             os.environ["GEMINI_API_KEY"],
-            os.getenv("GEMINI_MODEL", "gemini-2.0-flash"), REFERENCE_PRICE))
+            os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), REFERENCE_PRICE))
     if os.getenv("OPENROUTER_API_KEY"):
         out.append(ProviderConfig(
             "openrouter", "https://openrouter.ai/api/v1", os.environ["OPENROUTER_API_KEY"],

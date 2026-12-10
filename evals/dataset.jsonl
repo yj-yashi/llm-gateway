@@ -3,3 +3,13 @@
 {"id": "math-1", "prompt": "What is 2 + 2? Reply with just the number.", "regex": "\\b4\\b"}
 {"id": "astro-1", "prompt": "What is the largest planet in the solar system? One word.", "contains": ["jupiter"]}
 {"id": "chem-1", "prompt": "What is the chemical symbol for gold? Reply with just the symbol.", "regex": "\\bAu\\b"}
+{"id": "math-2", "prompt": "What is 17 * 23? Reply with just the number.", "regex": "\\b391\\b"}
+{"id": "math-3", "prompt": "A train travels 60 km in 45 minutes. What is its speed in km/h? Reply with just the number.", "regex": "\\b80\\b"}
+{"id": "logic-1", "prompt": "If all bloops are razzies and all razzies are lazzies, are all bloops lazzies? Answer yes or no.", "regex": "\\byes\\b"}
+{"id": "code-1", "prompt": "In Python, what does len([1,2,3][1:]) return? Reply with just the number.", "regex": "\\b2\\b"}
+{"id": "code-2", "prompt": "What HTTP status code means 'Not Found'? Reply with just the number.", "regex": "\\b404\\b"}
+{"id": "fmt-1", "prompt": "Reply with exactly this JSON and nothing else: {\"ok\": true}", "regex": "\\{\\s*\"ok\"\\s*:\\s*true\\s*\\}"}
+{"id": "sql-1", "prompt": "Which SQL keyword removes duplicate rows from a SELECT result? One word.", "regex": "\\bDISTINCT\\b"}
+{"id": "cs-1", "prompt": "What is the average time complexity of binary search? Reply like O(...).", "regex": "O\\(\\s*log\\s*n\\s*\\)"}
+{"id": "geo-au", "prompt": "What is the capital of Australia? One word.", "contains": ["canberra"]}
+{"id": "sci-1", "prompt": "What gas do plants absorb for photosynthesis? One or two words.", "regex": "carbon dioxide|CO2|CO₂"}

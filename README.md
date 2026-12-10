@@ -58,6 +58,16 @@ python -m gateway.evals --url http://localhost:8000 --dataset evals/dataset.json
 
 The bundled dataset has 5 smoke-test questions. Replace it with your own cases (`id`, `prompt`, then `contains` or `regex`). With real keys set, the report compares the providers side by side. Free-tier limits change, so keep datasets small and rely on the cache when re-running.
 
+## Results from the live deployment
+
+Run on 2026-12-11 against the hosted gateway with Gemini (`gemini-3.5-flash-lite`, free tier), using the 15-case set in `evals/dataset.jsonl`, `temperature: 0`.
+
+| Provider | Correct | Median latency | Avg latency | Max latency | Would-have-cost |
+|---|---|---|---|---|---|
+| gemini | 14 of 15 (93%) | 933 ms | 2.7 s | 8.3 s | $0.00005 |
+
+The one miss was not a wrong answer: Gemini did not respond within the gateway's 30 s timeout on the `logic-1` case, and because the eval forces a single provider there was no fallback to switch to. In normal use the router would have moved on to the next provider. Latencies include a cold free-tier instance on the first calls. This is one provider on a small set, so treat it as a smoke test, not a benchmark. Add a second provider key (Groq or OpenRouter) to get the side-by-side comparison the harness is built for.
+
 ## Design notes
 
 - **One client for every provider.** Ollama, Groq, Gemini and OpenRouter all expose the OpenAI chat-completions protocol, so adding a provider is a few lines of config.

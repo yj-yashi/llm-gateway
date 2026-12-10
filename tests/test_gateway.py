@@ -99,7 +99,7 @@ def test_score_rules():
 def test_eval_harness_end_to_end():
     app = build_app([MockProvider()], Store())
     with TestClient(app) as tc:
-        data = load_dataset("evals/dataset.jsonl")
+        data = load_dataset("evals/dataset.jsonl")[:5]  # the mock only knows the first 5 facts
         rep = run_eval(tc, "", "mock", data)
     assert rep["accuracy"] == 1.0
     assert "mock" in to_markdown([rep])

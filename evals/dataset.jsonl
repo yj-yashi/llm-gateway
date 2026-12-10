@@ -1,0 +1,5 @@
+{"id": "geo-fr", "prompt": "What is the capital of France? Answer in one word.", "contains": ["paris"]}
+{"id": "geo-jp", "prompt": "What is the capital of Japan? Answer in one word.", "contains": ["tokyo"]}
+{"id": "math-1", "prompt": "What is 2 + 2? Reply with just the number.", "regex": "\\b4\\b"}
+{"id": "astro-1", "prompt": "What is the largest planet in the solar system? One word.", "contains": ["jupiter"]}
+{"id": "chem-1", "prompt": "What is the chemical symbol for gold? Reply with just the symbol.", "regex": "\\bAu\\b"}

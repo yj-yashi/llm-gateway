@@ -2,6 +2,8 @@
 
 An OpenAI-compatible gateway that sits in front of free LLM providers (Ollama, Groq, Gemini, OpenRouter). It routes with automatic fallback, caches, rate-limits, logs every call, and ships with an eval harness that compares the providers on your own test set.
 
+**Live demo:** [llm-gateway-ot13.onrender.com](https://llm-gateway-ot13.onrender.com/health) (free instance, so the first request after idle can take about a minute). The hosted demo currently runs on the built-in mock provider, since no provider keys are set. Add `GEMINI_API_KEY` or `GROQ_API_KEY` in Render to route real models.
+
 Everything runs on free tiers or locally, and with no keys at all it falls back to a built-in mock provider so the demo and CI still work.
 
 ```

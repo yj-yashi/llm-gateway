@@ -6,7 +6,7 @@ import time
 import uuid
 from collections import defaultdict
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from .cache import TTLCache
@@ -47,8 +47,40 @@ class RateLimiter:
         return True
 
 
+class DailyCap:
+    """Global ceiling on requests per UTC day, so a public demo cannot drain a free quota."""
+
+    def __init__(self, limit: int):
+        self.limit = limit
+        self._day = None
+        self._count = 0
+
+    def check(self) -> bool:
+        day = time.strftime("%Y-%m-%d", time.gmtime())
+        if day != self._day:
+            self._day, self._count = day, 0
+        if self._count >= self.limit:
+            return False
+        self._count += 1
+        return True
+
+
+def client_id(request: Request) -> str:
+    """Caller identity for anonymous rate limiting. Behind Render's proxy the real
+    address is the first entry of X-Forwarded-For."""
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return "ip:" + fwd.split(",")[0].strip()
+    return "ip:" + (request.client.host if request.client else "unknown")
+
+
 def build_app(providers: list | None = None, store: Store | None = None,
-              api_key: str | None = None, rate_limit: int = 60) -> FastAPI:
+              api_key: str | None = None, rate_limit: int | None = None,
+              daily_cap: int | None = None) -> FastAPI:
+    if rate_limit is None:
+        rate_limit = int(os.getenv("GATEWAY_RATE_LIMIT", "20"))
+    if daily_cap is None:
+        daily_cap = int(os.getenv("GATEWAY_DAILY_CAP", "500"))
     if providers is None:
         providers = [OpenAICompatProvider(c) for c in load_providers()]
         if mock_enabled():
@@ -58,15 +90,20 @@ def build_app(providers: list | None = None, store: Store | None = None,
     cache = TTLCache()
     store = store or Store(os.getenv("GATEWAY_DB", ":memory:"))
     limiter = RateLimiter(rate_limit)
+    cap = DailyCap(daily_cap)
     key_required = api_key if api_key is not None else os.getenv("GATEWAY_API_KEY")
 
-    def auth(authorization: str | None = Header(default=None)) -> str:
+    def auth(request: Request, authorization: str | None = Header(default=None)) -> str:
         token = (authorization or "").removeprefix("Bearer ").strip()
         if key_required and token != key_required:
             raise HTTPException(401, "invalid api key")
-        if not limiter.check(token or "anon"):
+        # Keyed callers are limited per key; anonymous callers per IP address.
+        who = token or client_id(request)
+        if not limiter.check(who):
             raise HTTPException(429, "rate limit exceeded")
-        return token or "anon"
+        if not cap.check():
+            raise HTTPException(429, "daily request cap reached, try again tomorrow")
+        return who
 
     @app.get("/health")
     def health():

@@ -103,3 +103,38 @@ def test_eval_harness_end_to_end():
         rep = run_eval(tc, "", "mock", data)
     assert rep["accuracy"] == 1.0
     assert "mock" in to_markdown([rep])
+
+
+def test_anonymous_limit_is_per_ip():
+    c = client([MockProvider()], rate_limit=1, daily_cap=100)
+    a = {"x-forwarded-for": "1.1.1.1"}
+    b = {"x-forwarded-for": "2.2.2.2"}
+    assert c.post("/v1/chat/completions", json=BODY, headers=a).status_code == 200
+    assert c.post("/v1/chat/completions", json=BODY, headers=a).status_code == 429
+    # A different visitor is not affected by the first one's limit.
+    assert c.post("/v1/chat/completions", json=BODY, headers=b).status_code == 200
+
+
+def test_daily_cap_is_global_across_visitors():
+    c = client([MockProvider()], rate_limit=100, daily_cap=2)
+    for ip in ("1.1.1.1", "2.2.2.2"):
+        assert c.post("/v1/chat/completions", json=BODY, headers={"x-forwarded-for": ip}).status_code == 200
+    r = c.post("/v1/chat/completions", json=BODY, headers={"x-forwarded-for": "3.3.3.3"})
+    assert r.status_code == 429 and "daily" in r.text
+
+
+def test_daily_cap_resets_on_a_new_day(monkeypatch):
+    from gateway import main as m
+    cap = m.DailyCap(1)
+    assert cap.check() and not cap.check()
+    cap._day = "1999-01-01"  # pretend the stored day is old
+    assert cap.check()
+
+
+def test_client_id_prefers_forwarded_header():
+    from types import SimpleNamespace
+    from gateway.main import client_id
+    req = SimpleNamespace(headers={"x-forwarded-for": "9.9.9.9, 10.0.0.1"}, client=SimpleNamespace(host="10.0.0.1"))
+    assert client_id(req) == "ip:9.9.9.9"
+    req2 = SimpleNamespace(headers={}, client=SimpleNamespace(host="5.5.5.5"))
+    assert client_id(req2) == "ip:5.5.5.5"

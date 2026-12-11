@@ -22,7 +22,7 @@ eval harness ──> forces each provider in turn ──> accuracy, latency, wou
 | Fallback routing | Providers are tried in priority order. Failures are reported in the response. |
 | Circuit breaker | 3 straight failures open the breaker for 30 s so a dead provider is skipped. |
 | Cache | Deterministic calls (`temperature: 0`) are cached with a TTL and an LRU limit. |
-| Auth and rate limit | Optional bearer key via `GATEWAY_API_KEY`, 60 requests per minute per key. |
+| Auth and rate limits | Optional bearer key via `GATEWAY_API_KEY`. Limits are per key, or per IP address for anonymous callers (`GATEWAY_RATE_LIMIT`, default 20 a minute), plus a global daily cap (`GATEWAY_DAILY_CAP`, default 500) so a public demo cannot drain a free quota. |
 | Request log and `/stats` | Latency avg and p95, tokens and cache hits per provider, errors, fallbacks. |
 | Cost view | Free providers cost $0, so `/stats` shows a *would-have-cost* figure from small-model list prices. |
 | Eval harness | Runs a JSONL dataset against every provider and writes a markdown comparison. |
